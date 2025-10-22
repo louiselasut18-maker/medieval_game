@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Medieval Forge AR</title>
+  <script src="https://aframe.io/releases/1.3.0/aframe.min.js"></script>
+  <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+  <script src="https://raw.githack.com/fcor/arjs-gestures/master/dist/gestures.js"></script>
+  
+  <script>
+    // Memainkan animasi secara otomatis
+    AFRAME.registerComponent('play-animation', {
+      init: function() {
+        this.el.addEventListener('model-loaded', () => {
+          const model = this.el.getObject3D('mesh');
+          if (!model || !model.animations || model.animations.length === 0) return;
+          this.mixer = new THREE.AnimationMixer(model);
+          model.animations.forEach(clip => this.mixer.clipAction(clip).play());
+        });
+      },
+      tick: function(time, delta) {
+        if (this.mixer) this.mixer.update(delta / 1000);
+      }
+    });
+  </script>
+</head>
+
+<body style="margin:0; overflow:hidden;">
+  <a-scene embedded
+    arjs="trackingMethod: best; sourceType: webcam; debugUIEnabled: false;"
+    renderer="logarithmicDepthBuffer: true"
+    vr-mode-ui="enabled: false"
+    gesture-detector
+  >
+    <a-assets>
+      <a-asset-item id="forgeModel" src="./medieval_forge_game_ready_low_poly.glb"></a-asset-item>
+    </a-assets>
+
+    <a-marker preset="hiro">
+      <a-entity
+        gltf-model="#forgeModel"
+        scale="0.4 0.4 0.4"
+        position="0 0 0"
+        rotation="0 180 0"
+        gesture-handler="rotationFactor: 6; minScale: 0.05; maxScale: 3;"
+        play-animation
+      ></a-entity>
+    </a-marker>
+
+    <a-entity camera position="0 0 3"></a-entity>
+  </a-scene>
+</body>
+</html>
